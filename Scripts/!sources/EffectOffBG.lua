@@ -9,7 +9,7 @@ function onAOPanelStart( params )
 	
 		local SetVal = { val = userMods.ToWString( "Eo") }
 		local params = { header = SetVal, ptype = "button", size = 30 }
-		userMods.SendEvent( "AOPANEL_SEND_ADDON",
+		common.SendEvent( "AOPANEL_SEND_ADDON",
 			{ name = common.GetAddonName(), sysName = common.GetAddonName(), param = params } )
 
 		DnD.HideWdg(getChild(mainForm, "EFButton"))
@@ -46,86 +46,73 @@ function OnBattleChanged(anEnabled)
 	local bgTransparency = math.ceil(tonumber(settings.groupBG.effectTransTxt)/10)-1
 
 	options.Update()
-	local pageIds = options.GetPageIds()
-	for pageIndex = 0, GetTableSize( pageIds ) - 1 do
-		local pageId = pageIds[pageIndex]
-		if pageIndex == 1 or pageIndex == 3 then
-			local groupIds = options.GetGroupIds(pageId)
-			if groupIds then
-				for groupIndex = 0, GetTableSize( groupIds ) - 1 do
-					local groupId = groupIds[groupIndex]
-					local blockIds = options.GetBlockIds( groupId )
-					for blockIndex = 0, GetTableSize( blockIds ) - 1 do
-						local blockId = blockIds[blockIndex]
-						local optionIds = options.GetOptionIds( blockId )
-						for optionIndex = 0, GetTableSize( optionIds ) - 1 do
-							local optionId = optionIds[optionIndex]
-							local optionInfo = options.GetOptionInfo( optionId )
-							if pageIndex == 1 and groupIndex == 0 and blockIndex == 0 then 
-								if optionIndex == 4 then
-									if anEnabled then
-										options.SetOptionCurrentIndex( optionId, settings.groupBG.useProcTextures and 1 or 0)
-									else
-										options.SetOptionCurrentIndex( optionId, settings.groupNormal.useProcTextures and 1 or 0)
-									end
-								end
-								if optionIndex == 10 then
-									if anEnabled then
-										options.SetOptionCurrentIndex( optionId, settings.groupBG.shadowQuality)
-									else
-										options.SetOptionCurrentIndex( optionId, settings.groupNormal.shadowQuality)
-									end
-								end
-							end
-							if pageIndex == 1 and groupIndex == 0 and blockIndex == 3 then 
+
+	for pageIndex, pageId in ipairs(options.GetPageIds()) do
+		if pageIndex == 2 or pageIndex == 4 then
+			for _, groupId in ipairs(options.GetGroupIds(pageId)) do
+				for _, blockId in ipairs(options.GetBlockIds(groupId)) do
+					for _, optionId in ipairs(options.GetOptionIds(blockId)) do
+						local optionInfo = options.GetOptionInfo(optionId)
+						
+						--LogTable(optionInfo)
+						--LogInfo("================")
+						
+						if pageIndex == 2 then
+							if optionInfo.sysCustomType == "adv_video_option_procedural" then
 								if anEnabled then
-									if optionIndex == 0 then
-										options.SetOptionCurrentIndex( optionId, settings.groupBG.useAtmoEffects and 1 or 0)
-									elseif 	optionIndex == 1 then
-										options.SetOptionCurrentIndex( optionId, settings.groupBG.usePostEffects and 1 or 0)
-									elseif 	optionIndex == 2 then
-										options.SetOptionCurrentIndex( optionId, settings.groupBG.useLightEffects and 1 or 0)
-									end
+									options.SetOptionEnabled(optionId, settings.groupBG.useProcTextures, true)
 								else
-									if optionIndex == 0 then
-										options.SetOptionCurrentIndex( optionId, settings.groupNormal.useAtmoEffects and 1 or 0)
-									elseif 	optionIndex == 1 then
-										options.SetOptionCurrentIndex( optionId, settings.groupNormal.usePostEffects and 1 or 0)
-									elseif 	optionIndex == 2 then
-										options.SetOptionCurrentIndex( optionId, settings.groupNormal.useLightEffects and 1 or 0)
-									end
+									options.SetOptionEnabled(optionId, settings.groupNormal.useProcTextures, true)
 								end
-							end
-							if pageIndex == 1 and groupIndex == 0 and blockIndex == 4 then 
-								if optionIndex == 0 then
-									if anEnabled then
-										options.SetOptionCurrentIndex( optionId, settings.groupBG.useGrass and 1 or 0)
-									else
-										options.SetOptionCurrentIndex( optionId, settings.groupNormal.useGrass and 1 or 0)
-									end
-								end
-							end
-							if pageIndex == 3 and groupIndex == 1 and blockIndex == 0 then 
+							elseif optionInfo.sysCustomType == "adv_video_option_shadow_quality" then
 								if anEnabled then
-									if optionIndex == 0 then
-										options.SetOptionCurrentIndex( optionId, bgTransparency )
-									elseif 	optionIndex == 1 then
-										options.SetOptionCurrentIndex( optionId, settings.groupBG.useMageEffects and 0 or 1)
-									end
+									options.SetOptionIndex(optionId, settings.groupBG.shadowQuality, true)
 								else
-									if optionIndex == 0 then
-										options.SetOptionCurrentIndex( optionId, normalTransparency )
-									elseif 	optionIndex == 1 then
-										options.SetOptionCurrentIndex( optionId, settings.groupNormal.useMageEffects and 0 or 1 )
-									end
+									options.SetOptionIndex(optionId, settings.groupNormal.shadowQuality, true)
 								end
-								
+							elseif optionInfo.sysCustomType == "adv_video_option_area" then
+								if anEnabled then
+									options.SetOptionEnabled(optionId, settings.groupBG.useAtmoEffects, true)
+								else
+									options.SetOptionEnabled(optionId, settings.groupNormal.useAtmoEffects, true)
+								end
+							elseif optionInfo.sysCustomType == "adv_video_option_post" then
+								if anEnabled then
+									options.SetOptionEnabled(optionId, settings.groupBG.usePostEffects, true)
+								else
+									options.SetOptionEnabled(optionId, settings.groupNormal.usePostEffects, true)
+								end
+							elseif optionInfo.sysCustomType == "draw_glow" then
+								if anEnabled then
+									options.SetOptionEnabled(optionId, settings.groupBG.useLightEffects, true)
+								else
+									options.SetOptionEnabled(optionId, settings.groupNormal.useLightEffects, true)
+								end
+							elseif optionInfo.sysCustomType == "adv_video_option_grass" then
+								if anEnabled then
+									options.SetOptionEnabled(optionId, settings.groupBG.useGrass, true)
+								else
+									options.SetOptionEnabled(optionId, settings.groupNormal.useGrass, true)
+								end
+							end
+						elseif pageIndex == 4 then
+							if optionInfo.sysCustomType == "hide_mage_entropy_effect" then
+								if anEnabled then
+									options.SetOptionEnabled(optionId, not settings.groupBG.useMageEffects, true)
+								else
+									options.SetOptionEnabled(optionId, not settings.groupNormal.useMageEffects, true)
+								end
+							elseif optionInfo.sysCustomType == "enemy_fx_transparency" then
+								if anEnabled then
+									options.SetOptionIndex(optionId, bgTransparency, true)
+								else
+									options.SetOptionIndex(optionId, normalTransparency, true)
+								end
 							end
 						end
 					end
-				end		
-			end
-			options.Apply( pageId )
+				end
+			end		
 		end
 	end
 	g_flagEnabled = anEnabled
