@@ -234,58 +234,40 @@ function ReadGameSettings()
 	local groupNormal = {}
 	
 	options.Update()
-	local pageIds = options.GetPageIds()
-	for pageIndex = 0, GetTableSize( pageIds ) - 1 do
-		local pageId = pageIds[pageIndex]
-		if pageIndex == 1 or pageIndex == 3 then
-			local groupIds = options.GetGroupIds(pageId)
-			if groupIds then
-				for groupIndex = 0, GetTableSize( groupIds ) - 1 do
-					local groupId = groupIds[groupIndex]
-					local blockIds = options.GetBlockIds( groupId )
-					for blockIndex = 0, GetTableSize( blockIds ) - 1 do
-						local blockId = blockIds[blockIndex]
-						local optionIds = options.GetOptionIds( blockId )
-						for optionIndex = 0, GetTableSize( optionIds ) - 1 do
-							local optionId = optionIds[optionIndex]
-							local optionInfo = options.GetOptionInfo( optionId )
-							if pageIndex == 1 and groupIndex == 0 and blockIndex == 0 then 
-								if optionIndex == 4 then
-									groupNormal.useProcTextures = optionInfo.currentIndex == 1
-								end
+	for pageIndex, pageId in ipairs(options.GetPageIds()) do
+		if pageIndex == 2 or pageIndex == 4 then
+			for _, groupId in ipairs(options.GetGroupIds(pageId)) do
+				for _, blockId in ipairs(options.GetBlockIds(groupId)) do
+					for _, optionId in ipairs(options.GetOptionIds(blockId)) do
+						local optionInfo = options.GetOptionInfo(optionId)
+
+						if pageIndex == 2 then
+							if optionInfo.sysCustomType == "adv_video_option_procedural" then
+								groupNormal.useProcTextures = options.IsOptionEnabled(optionId)
+							elseif optionInfo.sysCustomType == "adv_video_option_shadow_quality" then
+								groupNormal.shadowQuality = optionInfo.currentIndex
+							elseif optionInfo.sysCustomType == "adv_video_option_area" then
+								groupNormal.useAtmoEffects = options.IsOptionEnabled(optionId)
+							elseif optionInfo.sysCustomType == "adv_video_option_post" then
+								groupNormal.usePostEffects = options.IsOptionEnabled(optionId)
+							elseif optionInfo.sysCustomType == "draw_glow" then
+								groupNormal.useLightEffects = options.IsOptionEnabled(optionId)
+							elseif optionInfo.sysCustomType == "adv_video_option_grass" then
+								groupNormal.useGrass = options.IsOptionEnabled(optionId)
 							end
-							if pageIndex == 1 and groupIndex == 0 and blockIndex == 2 then 
-								if optionIndex == 0 then
-									groupNormal.useAtmoEffects = optionInfo.currentIndex == 1
-								elseif 	optionIndex == 1 then
-									groupNormal.usePostEffects = optionInfo.currentIndex == 1
-								elseif 	optionIndex == 2 then
-									groupNormal.useLightEffects = optionInfo.currentIndex == 1
-								end
-							end
-							if pageIndex == 1 and groupIndex == 0 and blockIndex == 3 then 
-								if optionIndex == 0 then
-									groupNormal.useGrass = optionInfo.currentIndex == 1
-								end
-							end
-							if pageIndex == 3 and groupIndex == 1 and blockIndex == 0 then 
-								if optionIndex == 0 then
-									groupNormal.effectTransTxt = tostring((optionInfo.currentIndex+1)*10)
-								elseif 	optionIndex == 1 then
-									groupNormal.useMageEffects = optionInfo.currentIndex == 0
-								end							
-							end
-							if pageIndex == 1 and groupIndex == 0 and blockIndex == 0 then 
-								if optionIndex == 10 then
-									groupNormal.shadowQuality = optionInfo.currentIndex
-								end
+						elseif pageIndex == 4 then
+							if optionInfo.sysCustomType == "hide_mage_entropy_effect" then
+								groupNormal.useMageEffects = not options.IsOptionEnabled(optionId)
+							elseif optionInfo.sysCustomType == "enemy_fx_transparency" then
+								groupNormal.effectTransTxt = tostring((optionInfo.currentIndex+1)*10)
 							end
 						end
 					end
-				end		
-			end
+				end
+			end		
 		end
 	end
+
 	return groupNormal
 end
 
